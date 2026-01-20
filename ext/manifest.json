@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "ChatGPT to Jira",
+  "version": "0.1.0",
+  "permissions": ["activeTab"],
+  "host_permissions": ["https://chatgpt-jira-worker.mmtkalayci.workers.dev/*"],
+  "content_scripts": [
+    {
+      "matches": ["https://chatgpt.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
