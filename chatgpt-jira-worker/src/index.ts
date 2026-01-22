@@ -13,6 +13,109 @@
 
 export default {
 	async fetch(req: Request, env: Env): Promise<Response> {
+		const url = new URL(req.url);
+
+		// OAuth callback route
+		if (url.pathname === '/oauth-callback') {
+			const code = url.searchParams.get('code');
+			const state = url.searchParams.get('state');
+			const error = url.searchParams.get('error');
+
+			if (error) {
+				return new Response(
+					`<html><body><h1>Authorization Error</h1><p>${error}</p></body></html>`,
+					{
+						status: 400,
+						headers: { 'Content-Type': 'text/html' },
+					}
+				);
+			}
+
+			if (!code) {
+				return new Response(
+					'<html><body><h1>Error</h1><p>No authorization code received</p></body></html>',
+					{
+						status: 400,
+						headers: { 'Content-Type': 'text/html' },
+					}
+				);
+			}
+
+			return new Response(
+				`<!DOCTYPE html>
+<html>
+<head>
+  <title>Jira OAuth Callback</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0;
+    }
+    .container {
+      text-align: center;
+      background: white;
+      padding: 40px;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid #f3f3f3;
+      border-top: 4px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 20px;
+    }
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    p {
+      color: #333;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="spinner"></div>
+    <p id="message">Processing authorization...</p>
+  </div>
+  <script>
+    const code = '${code}';
+    const state = '${state}';
+    
+    if (window.opener && !window.opener.closed) {
+      window.opener.postMessage({
+        type: 'OAUTH_CODE',
+        code: code,
+        state: state
+      }, '*');
+      document.getElementById('message').textContent = '✓ Authorization successful! Closing...';
+      document.getElementById('message').style.color = 'green';
+      setTimeout(() => {
+        window.close();
+      }, 1500);
+    } else {
+      document.getElementById('message').textContent = 'Error: Opener window closed';
+      document.getElementById('message').style.color = 'red';
+    }
+  </script>
+</body>
+</html>`,
+				{
+					status: 200,
+					headers: { 'Content-Type': 'text/html' },
+				}
+			);
+		}
+
 		if (req.method === 'OPTIONS') {
 			return new Response(null, {
 				status: 204,
