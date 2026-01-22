@@ -2,13 +2,40 @@
   "manifest_version": 3,
   "name": "ChatGPT to Jira",
   "version": "0.1.0",
-  "permissions": ["activeTab"],
-  "host_permissions": ["https://chatgpt-jira-worker.mmtkalayci.workers.dev/*"],
+  "permissions": ["activeTab", "contextMenus", "storage", "identity"],
+  "host_permissions": [
+    "https://chatgpt-jira-worker.mmtkalayci.workers.dev/*",
+    "https://*.atlassian.net/*",
+    "https://auth.atlassian.com/*",
+    "https://api.atlassian.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
   "content_scripts": [
     {
       "matches": ["https://chatgpt.com/*"],
       "js": ["content.js"],
       "run_at": "document_idle"
     }
-  ]
+  ],
+  "action": {
+    "default_title": "ChatGPT to Jira Settings"
+  },
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["callback.html"],
+      "matches": ["https://auth.atlassian.com/*"]
+    }
+  ],
+  "oauth2": {
+    "client_id": "SQjJxh8ruh5bjJOI0c7aq2C0q69rjMBv",
+    "scopes": [
+      "read:me",
+      "read:jira-work",
+      "write:jira-work",
+      "manage:jira-project"
+    ]
+  }
 }

@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT to Jira - Settings</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .container {
+      background: white;
+      border-radius: 8px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 500px;
+      padding: 40px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 8px;
+      color: #333;
+    }
+
+    .subtitle {
+      color: #999;
+      margin-bottom: 30px;
+      font-size: 14px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #333;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 14px;
+      transition: border-color 0.3s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    input[type="email"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+    }
+
+    button {
+      flex: 1;
+      padding: 12px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .btn-oauth {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #0055cc 0%, #003a99 100%);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-oauth:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(0, 85, 204, 0.4);
+    }
+
+    .btn-oauth:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-secondary {
+      background: #f5f5f5;
+      color: #333;
+      border: 1px solid #ddd;
+    }
+
+    .btn-secondary:hover {
+      background: #efefef;
+    }
+
+    .status-message {
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 20px;
+      display: none;
+      font-size: 14px;
+    }
+
+    .status-message.success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+      display: block;
+    }
+
+    .status-message.error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+      display: block;
+    }
+
+    .status-message.loading {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+      display: block;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .projects-section {
+      margin-top: 30px;
+      padding-top: 30px;
+      border-top: 1px solid #eee;
+    }
+
+    .projects-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 10px;
+      background: #fafafa;
+    }
+
+    .project-item {
+      padding: 10px;
+      margin-bottom: 8px;
+      background: white;
+      border-radius: 4px;
+      border: 1px solid #ddd;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .project-item:hover {
+      background: #f0f0f0;
+      border-color: #667eea;
+    }
+
+    .project-item.selected {
+      background: #e8eaf6;
+      border-color: #667eea;
+    }
+
+    .project-name {
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    .project-key {
+      color: #999;
+      font-size: 12px;
+    }
+
+    .check-icon {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid #f3f3f3;
+      border-top: 2px solid #667eea;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ChatGPT to Jira</h1>
+    <p class="subtitle">Configure your Jira connection</p>
+
+    <div class="status-message" id="statusMessage"></div>
+
+    <!-- OAuth Login Section -->
+    <div class="form-group" id="oauthSection">
+      <p class="help-text" style="margin-bottom: 15px;">Quick login with your Jira account</p>
+      <button class="btn-oauth" id="oauthLoginBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="margin-right: 8px; vertical-align: middle;">
+          <path d="M12 0c-6.627 0-12 5.373-12 12s5.373 12 12 12 12-5.373 12-12-5.373-12-12-12zm0 22c-5.523 0-10-4.477-10-10s4.477-10 10-10 10 4.477 10 10-4.477 10-10 10z"/>
+        </svg>
+        Login with Jira
+      </button>
+    </div>
+
+    <div style="text-align: center; margin: 20px 0; color: #ddd;">
+      <span>— OR —</span>
+    </div>
+
+    <!-- Manual Login Section -->
+    <div id="manualSection">
+      <label for="jiraUrl">Jira Instance URL</label>
+      <input 
+        type="text" 
+        id="jiraUrl" 
+        placeholder="e.g., https://your-domain.atlassian.net"
+      >
+      <div class="help-text">Your Jira Cloud instance URL</div>
+    </div>
+
+    <div class="form-group">
+      <label for="jiraEmail">Email</label>
+      <input 
+        type="email" 
+        id="jiraEmail" 
+        placeholder="your-email@example.com"
+      >
+      <div class="help-text">Your Jira account email</div>
+    </div>
+
+    <div class="form-group">
+      <label for="jiraToken">API Token</label>
+      <input 
+        type="password" 
+        id="jiraToken" 
+        placeholder="••••••••••••••••"
+      >
+      <div class="help-text">
+        <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" style="color: #667eea;">
+          Generate API token
+        </a>
+      </div>
+    </div>
+
+    <button class="btn-primary" id="loginBtn">Login with API Token</button>
+    </div>
+
+    <!-- OAuth Settings (Client ID/Secret) -->
+    <div class="projects-section" id="oauthSettingsSection">
+      <label>OAuth Settings</label>
+      <div class="form-group">
+        <label for="oauthClientIdInput">Client ID</label>
+        <input type="text" id="oauthClientIdInput" placeholder="Enter Atlassian OAuth Client ID">
+        <div class="help-text">Prefills from manifest if present</div>
+      </div>
+      <div class="form-group">
+        <label for="oauthClientSecretInput">Client Secret</label>
+        <input type="password" id="oauthClientSecretInput" placeholder="Enter Client Secret">
+        <div class="help-text">Used to exchange code for tokens (3LO)</div>
+      </div>
+      <div class="button-group">
+        <button class="btn-secondary" id="saveOAuthBtn">Save OAuth Settings</button>
+      </div>
+    </div>
+
+    <!-- Redirect URI Info -->
+    <div class="projects-section" id="redirectUriSection" style="background: #f5f5f5; padding: 15px; border-radius: 4px;">
+      <label style="margin-bottom: 12px;">Redirect URI for Atlassian Console</label>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <code id="redirectUriDisplay" style="flex: 1; background: white; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 12px; word-break: break-all; color: #333;">
+          loading...
+        </code>
+        <button class="btn-secondary" id="copyRedirectUriBtn" style="white-space: nowrap; padding: 10px 15px;">
+          📋 Copy
+        </button>
+      </div>
+      <div class="help-text" style="margin-top: 8px;">
+        Copy and add this to your Atlassian OAuth app's Callback URLs
+      </div>
+    </div>
+
+    <div class="projects-section">
+      <label>Default Project</label>
+      <div id="projectsList" class="projects-list" style="display: none;">
+        <p style="color: #999; text-align: center; padding: 20px;">
+          <span class="loading-spinner"></span> Loading projects...
+        </p>
+      </div>
+      <select id="projectSelect" style="display: none;">
+        <option value="">Select a project...</option>
+      </select>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-secondary" id="logoutBtn" style="display: none;">Logout</button>
+      <button class="btn-primary" id="saveBtn" style="display: none;">Save Settings</button>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
